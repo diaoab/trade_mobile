@@ -20,7 +20,8 @@ class AppTypo {
         fontSize: taille,
         fontWeight: graisse,
         color: couleur,
-        letterSpacing: interlettre,
+        // Sans valeur, Flutter hérite de l'espacement large de Material.
+        letterSpacing: interlettre ?? (taille >= 15 ? -0.018 : -0.006) * taille,
         height: hauteur,
         fontFeatures: tabulaire ? chiffres : null,
       );

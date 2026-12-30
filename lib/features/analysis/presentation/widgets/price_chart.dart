@@ -21,7 +21,7 @@ enum Periode {
   const Periode(this.libelle, this.seances);
 }
 
-const double _hauteur = 220;
+const double _hauteur = 230;
 
 /// Cours avec choix de la période, moyennes mobiles et bandes de Bollinger
 /// en option, et curseur au doigt qui affiche la séance pointée.
@@ -236,12 +236,12 @@ class _GraphiquePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [couleurLigne.withValues(alpha: 0.16), couleurLigne.withValues(alpha: 0)],
+          colors: [couleurLigne.withValues(alpha: 0.28), couleurLigne.withValues(alpha: 0)],
         ).createShader(Offset.zero & size),
     );
-    if (donnees.mm50.isNotEmpty) canvas.drawPath(ligne(donnees.mm50), trait(c.serie2, 1.2));
-    if (donnees.mm20.isNotEmpty) canvas.drawPath(ligne(donnees.mm20), trait(c.serie1, 1.2));
-    canvas.drawPath(cours, trait(couleurLigne, 2));
+    if (donnees.mm50.isNotEmpty) canvas.drawPath(ligne(donnees.mm50), trait(c.serie2, 1.4));
+    if (donnees.mm20.isNotEmpty) canvas.drawPath(ligne(donnees.mm20), trait(c.serie1, 1.4));
+    canvas.drawPath(cours, trait(couleurLigne, 2.5));
 
     final i = curseur;
     final pointe = i == null ? null : donnees.cours[i];
@@ -277,12 +277,12 @@ class _Bascule extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 30,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: actif ? c.surface : Colors.transparent,
             border: Border.all(color: actif ? c.surface : c.separateur),
-            borderRadius: BorderRadius.circular(AppRayon.s),
+            borderRadius: BorderRadius.circular(17),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -106,22 +106,13 @@ class _ProOfferState extends State<ProOffer> with WidgetsBindingObserver {
     TextStyle sur(double taille, {FontWeight graisse = FontWeight.w400, double opacite = 1}) =>
         AppTypo.style(taille: taille, graisse: graisse, couleur: c.texte.withValues(alpha: opacite), hauteur: 1.4);
     return Container(
-      margin: const EdgeInsets.fromLTRB(AppEspace.carte, 20, AppEspace.carte, 0),
+      margin: const EdgeInsets.fromLTRB(AppEspace.gouttiere, AppEspace.l, AppEspace.gouttiere, 0),
       padding: const EdgeInsets.all(20),
-      // Carte sombre teintée de turquoise : mise en avant sans éblouir.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [c.encre.withValues(alpha: 0.28), c.surface],
-        ),
-        borderRadius: BorderRadius.circular(AppRayon.carte),
-        border: Border.all(color: c.encre.withValues(alpha: 0.35)),
-      ),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('OFFRE PRO', style: sur(12, graisse: FontWeight.w700).copyWith(letterSpacing: 1, color: c.encre)),
+          Text('Offre Pro', style: sur(15, graisse: FontWeight.w700).copyWith(color: c.encre)),
           const SizedBox(height: AppEspace.s),
           Text('${offre != null ? '${offre.limiteAssistant} questions par jour' : 'Plus de questions'} à l’assistant',
               style: sur(22, graisse: FontWeight.w700).copyWith(letterSpacing: -0.4, height: 1.2)),
@@ -154,7 +145,7 @@ class _ProOfferState extends State<ProOffer> with WidgetsBindingObserver {
                     disabledBackgroundColor: c.encre,
                     foregroundColor: c.surEncre,
                     disabledForegroundColor: c.surEncre,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRayon.m)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRayon.l)),
                   ),
                   child: state.enCours
                       ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.surEncre))

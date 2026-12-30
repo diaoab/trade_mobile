@@ -23,6 +23,9 @@ void main() {
   test('dates longues et courtes', () {
     expect(Format.date('2026-03-12'), '12 mars 2026');
     expect(Format.dateCourte('2026-03-12T00:00:00'), '12 mars');
+    final fin2026 = DateTime(2026, 12, 30);
+    expect(Format.dateProche('2026-03-12', maintenant: fin2026), '12 mars');
+    expect(Format.dateProche('2024-03-12', maintenant: fin2026), '12 mars 2024');
     expect(Format.date(null), '—');
   });
 

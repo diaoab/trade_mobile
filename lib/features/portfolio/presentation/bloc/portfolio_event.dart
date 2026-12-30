@@ -13,3 +13,13 @@ class PositionDeleted extends PortfolioEvent {
   final int id;
   PositionDeleted(this.id);
 }
+
+class PositionVendue extends PortfolioEvent {
+  final NouvelleVente vente;
+  PositionVendue(this.vente);
+}
+
+class VenteAnnulee extends PortfolioEvent {
+  final int id;
+  VenteAnnulee(this.id);
+}

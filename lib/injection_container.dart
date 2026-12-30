@@ -65,9 +65,11 @@ import 'features/alerts/presentation/bloc/alerts_bloc.dart';
 import 'features/market/data/datasources/market_remote_datasource.dart';
 import 'features/market/data/repositories/market_repository_impl.dart';
 import 'features/market/domain/repositories/market_repository.dart';
+import 'features/market/domain/usecases/get_cote.dart';
 import 'features/market/domain/usecases/get_market.dart';
 import 'features/market/domain/usecases/get_structures.dart';
 import 'features/market/domain/usecases/rafraichir_cours.dart';
+import 'features/market/presentation/bloc/cote_bloc.dart';
 import 'features/market/presentation/bloc/market_bloc.dart';
 
 // Portfolio
@@ -77,6 +79,7 @@ import 'features/portfolio/domain/repositories/portfolio_repository.dart';
 import 'features/portfolio/domain/usecases/add_position.dart';
 import 'features/portfolio/domain/usecases/delete_position.dart';
 import 'features/portfolio/domain/usecases/get_portfolio.dart';
+import 'features/portfolio/domain/usecases/ventes.dart';
 import 'features/portfolio/presentation/bloc/portfolio_bloc.dart';
 
 final sl = GetIt.instance;
@@ -131,6 +134,8 @@ Future<void> init() async {
   sl.registerLazySingleton<MarketRepository>(() => MarketRepositoryImpl(remoteDataSource: sl()));
   sl.registerLazySingleton(() => GetMarket(sl()));
   sl.registerLazySingleton(() => GetStructures(sl()));
+  sl.registerLazySingleton(() => GetCote(sl()));
+  sl.registerFactory(() => CoteBloc(getCote: sl()));
   sl.registerLazySingleton(() => RafraichirCours(sl()));
   sl.registerFactory(() => MarketBloc(getMarket: sl(), rafraichirCours: sl()));
 
@@ -174,7 +179,15 @@ Future<void> init() async {
   sl.registerLazySingleton(() => GetPortfolio(sl()));
   sl.registerLazySingleton(() => AddPosition(sl()));
   sl.registerLazySingleton(() => DeletePosition(sl()));
-  sl.registerFactory(() => PortfolioBloc(getPortfolio: sl(), addPosition: sl(), deletePosition: sl()));
+  sl.registerLazySingleton(() => VendrePosition(sl()));
+  sl.registerLazySingleton(() => AnnulerVente(sl()));
+  sl.registerFactory(() => PortfolioBloc(
+        getPortfolio: sl(),
+        addPosition: sl(),
+        deletePosition: sl(),
+        vendrePosition: sl(),
+        annulerVente: sl(),
+      ));
 
   //================================================
   // COMPTE

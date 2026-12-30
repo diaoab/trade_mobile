@@ -67,7 +67,7 @@ class _AssistantSectionState extends State<AssistantSection> {
                             label: Text(s, style: AppTypo.style(taille: 14, couleur: c.texte)),
                             onPressed: state.enCours ? null : () => _envoyer(s),
                             backgroundColor: c.champ,
-                            side: BorderSide(color: c.separateur),
+                            side: BorderSide.none,
                             shape: const StadiumBorder(),
                           ),
                       ],
@@ -93,7 +93,7 @@ class _AssistantSectionState extends State<AssistantSection> {
             Container(
               margin: const EdgeInsets.fromLTRB(AppEspace.gouttiere, 14, AppEspace.gouttiere, 0),
               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-              decoration: BoxDecoration(color: c.champ, borderRadius: BorderRadius.circular(AppRayon.l)),
+              decoration: BoxDecoration(color: c.champ, borderRadius: BorderRadius.circular(22)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -124,8 +124,8 @@ class _AssistantSectionState extends State<AssistantSection> {
                       style: IconButton.styleFrom(
                         backgroundColor: c.encre,
                         disabledBackgroundColor: c.encre,
-                        minimumSize: const Size(34, 34),
-                        fixedSize: const Size(34, 34),
+                        minimumSize: const Size(38, 38),
+                        fixedSize: const Size(38, 38),
                         padding: EdgeInsets.zero,
                       ),
                       tooltip: 'Envoyer',

@@ -13,14 +13,18 @@ import '../../../auth/presentation/widgets/connexion_requise.dart';
 import '../../../auth/presentation/widgets/compte_invite.dart';
 import '../../../../core/widgets/app_ecran.dart';
 import '../../../billing/presentation/bloc/billing_bloc.dart';
+import '../../../market/domain/entities/cote.dart';
+import '../../../market/presentation/bloc/cote_bloc.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../../market/presentation/bloc/market_event.dart';
+import '../../../market/presentation/bloc/market_state.dart';
 import '../../../market/presentation/pages/market_page.dart';
 import '../../../portfolio/presentation/bloc/portfolio_bloc.dart';
 import '../../../portfolio/presentation/bloc/portfolio_event.dart';
 import '../../../portfolio/presentation/pages/portfolio_page.dart';
+import 'aujourdhui_page.dart';
 
-/// Onglets Marché, Portefeuille, Compte.
+/// Onglets Aujourd'hui, Marché, Portefeuille, Compte.
 ///
 /// Leurs blocs vivent avec cette page, recréée à chaque connexion : rien du
 /// compte précédent ne reste affiché.
@@ -30,6 +34,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
         providers: [
+          BlocProvider(create: (_) => sl<CoteBloc>()),
           BlocProvider(create: (_) => sl<MarketBloc>()),
           BlocProvider(create: (_) => sl<AlertsBloc>()),
           BlocProvider(create: (_) => sl<PortfolioBloc>()),
@@ -55,9 +60,11 @@ class _OngletsState extends State<_Onglets> {
   late final bool _invite = estInvite(context);
 
   /// En démo, Portefeuille et Compte invitent à créer un compte.
-  late final List<Widget> _pages = _invite
-      ? const [MarketPage(), _PortefeuilleInvite(), CompteInvite()]
-      : const [MarketPage(), PortfolioPage(), AccountPage()];
+  late final List<Widget> _pages = [
+    AujourdhuiPage(onActualiser: _actualiser, onVoirMarche: () => _ouvrir(1)),
+    MarketPage(onActualiser: _actualiser),
+    if (_invite) ...const [_PortefeuilleInvite(), CompteInvite()] else ...const [PortfolioPage(), AccountPage()],
+  ];
 
   @override
   void initState() {
@@ -73,44 +80,74 @@ class _OngletsState extends State<_Onglets> {
     await ouvrirPriseEnMain(context, onTerminee: service.marquerVue);
   }
 
+  void _ouvrir(int onglet) {
+    setState(() => _onglet = onglet);
+    _charger(onglet);
+  }
+
   void _charger(int onglet) {
-    if (_invite) {
-      if (onglet == 0) context.read<MarketBloc>().add(LoadMarket());
-      return;
-    }
     switch (onglet) {
-      case 0:
-        context.read<MarketBloc>().add(LoadMarket());
-        // Pour la ligne « Votre portefeuille » du résumé du jour.
+      case 0 || 1:
+        _chargerCours();
+      case 2 when !_invite:
         context.read<PortfolioBloc>().add(LoadPortfolio());
-        context.read<AlertsBloc>().add(LoadAlertes());
-      case 1:
-        context.read<PortfolioBloc>().add(LoadPortfolio());
-      case 2:
+      case 3 when !_invite:
         context.read<AccountBloc>().add(LoadPreferences());
         context.read<BillingBloc>().add(LoadOffre());
     }
+  }
+
+  void _chargerCours() {
+    context.read<CoteBloc>().add(LoadCote());
+    _chargerComptes();
+  }
+
+  void _chargerComptes() {
+    context.read<MarketBloc>().add(LoadMarket());
+    if (_invite) return;
+    context.read<PortfolioBloc>().add(LoadPortfolio());
+    context.read<AlertsBloc>().add(LoadAlertes());
+  }
+
+  Future<void> _actualiser() async {
+    final cote = context.read<CoteBloc>().recharger();
+    _chargerComptes();
+    await cote;
+  }
+
+  /// Cote déjà prise en compte par le marché et le portefeuille affichés.
+  Cote? _coteVue;
+
+  /// Lire la cote peut faire relire les cours du jour au serveur : ce qui a
+  /// été chargé en même temps est alors déjà dépassé.
+  void _coteLue(BuildContext context, CoteState etat) {
+    if (etat is! CoteLoaded || etat.cote == _coteVue) return;
+    final marche = context.read<MarketBloc>().state;
+    final dejaAJour = _coteVue == null && marche is MarketLoaded && marche.derniereSeance == etat.cote.date;
+    _coteVue = etat.cote;
+    if (!dejaAJour) _chargerComptes();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
     return Scaffold(
-      body: IndexedStack(index: _onglet, children: _pages),
+      body: BlocListener<CoteBloc, CoteState>(
+        listener: _coteLue,
+        child: IndexedStack(index: _onglet, children: _pages),
+      ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(border: Border(top: BorderSide(color: c.separateur, width: 0.5))),
         child: NavigationBar(
           selectedIndex: _onglet,
-          height: 64,
-          onDestinationSelected: (i) {
-            setState(() => _onglet = i);
-            _charger(i);
-          },
+          height: 62,
+          onDestinationSelected: _ouvrir,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Marché'),
-            NavigationDestination(icon: Icon(Icons.pie_chart_outline), selectedIcon: Icon(Icons.pie_chart), label: 'Portefeuille'),
+            NavigationDestination(icon: Icon(Icons.wb_sunny_outlined), selectedIcon: Icon(Icons.wb_sunny_rounded), label: 'Aujourd’hui'),
+            NavigationDestination(icon: Icon(Icons.show_chart_rounded), selectedIcon: Icon(Icons.show_chart_rounded), label: 'Marché'),
+            NavigationDestination(icon: Icon(Icons.donut_large_rounded), selectedIcon: Icon(Icons.donut_large_rounded), label: 'Portefeuille'),
             NavigationDestination(
-                icon: Icon(Icons.account_circle_outlined), selectedIcon: Icon(Icons.account_circle), label: 'Compte'),
+                icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Compte'),
           ],
         ),
       ),

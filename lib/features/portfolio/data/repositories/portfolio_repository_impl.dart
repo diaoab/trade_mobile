@@ -18,4 +18,10 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
 
   @override
   Future<Either<Failure, Portfolio>> supprimer(int id) => appelApi(() => remoteDataSource.supprimer(id));
+
+  @override
+  Future<Either<Failure, Portfolio>> vendre(NouvelleVente vente) => appelApi(() => remoteDataSource.vendre(vente));
+
+  @override
+  Future<Either<Failure, Portfolio>> annulerVente(int id) => appelApi(() => remoteDataSource.annulerVente(id));
 }

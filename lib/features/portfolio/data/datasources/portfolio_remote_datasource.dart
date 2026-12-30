@@ -10,6 +10,8 @@ abstract class PortfolioRemoteDataSource {
   Future<PortfolioModel> getPortfolio();
   Future<PortfolioModel> ajouter(NouvellePosition position);
   Future<PortfolioModel> supprimer(int id);
+  Future<PortfolioModel> vendre(NouvelleVente vente);
+  Future<PortfolioModel> annulerVente(int id);
 }
 
 class PortfolioRemoteDataSourceImpl implements PortfolioRemoteDataSource {
@@ -27,4 +29,11 @@ class PortfolioRemoteDataSourceImpl implements PortfolioRemoteDataSource {
 
   @override
   Future<PortfolioModel> supprimer(int id) async => _lire(await dio.delete(Env.position(id)));
+
+  @override
+  Future<PortfolioModel> vendre(NouvelleVente vente) async =>
+      _lire(await dio.post(Env.vendre(vente.positionId), data: vente.toJson()));
+
+  @override
+  Future<PortfolioModel> annulerVente(int id) async => _lire(await dio.delete(Env.vente(id)));
 }

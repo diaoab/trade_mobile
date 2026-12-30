@@ -49,9 +49,11 @@ class Env {
 
   // ─── Marché ────────────────────────────────────────────────────────────
   static const String market = '/market';
+  static const String cote = '/market/board';
   static const String marketRefresh = '/market/refresh';
   // Mode démo (sans compte) : lecture seule, réglages par défaut.
   static const String demoMarket = '/demo/market';
+  static const String demoCote = '/demo/market/board';
   static String demoAnalyse(String symbol) => '/demo/structures/$symbol/analysis';
   static const String alertes = '/alerts';
   static const String favoris = '/account/favorites';
@@ -66,6 +68,8 @@ class Env {
   static const String portfolio = '/portfolio';
   static const String positions = '/portfolio/positions';
   static String position(int id) => '/portfolio/positions/$id';
+  static String vendre(int id) => '/portfolio/positions/$id/sale';
+  static String vente(int id) => '/portfolio/sales/$id';
 
   // ─── Abonnement ────────────────────────────────────────────────────────
   static const String billingOffer = '/billing/offer';

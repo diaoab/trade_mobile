@@ -40,14 +40,14 @@ class CompteInvite extends StatelessWidget {
               AppLigne(
                 derniere: i == _avantages.length - 1,
                 enfants: [
-                  Icon(_avantages[i].$1, size: 22, color: c.texte),
+                  Icon(_avantages[i].$1, size: 24, color: c.encre),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(_avantages[i].$2, style: AppTypo.style(taille: 16, graisse: FontWeight.w600, couleur: c.texte)),
                         const SizedBox(height: 2),
-                        Text(_avantages[i].$3, style: AppTypo.style(taille: 13, couleur: c.texteMoyen)),
+                        Text(_avantages[i].$3, style: AppTypo.style(taille: 14, couleur: c.texteMoyen)),
                       ],
                     ),
                   ),

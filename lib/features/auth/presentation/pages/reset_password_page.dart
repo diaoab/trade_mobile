@@ -61,7 +61,7 @@ class _ContenuState extends State<_Contenu> {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     return Scaffold(
-      appBar: AppBar(backgroundColor: c.fond, elevation: 0, scrolledUnderElevation: 0),
+      appBar: AppBar(toolbarHeight: 44),
       // Un nouveau code vide le champ du code précédent.
       body: BlocListener<ResetPasswordBloc, ResetPasswordState>(
         listenWhen: (avant, apres) => apres.codesEnvoyes != avant.codesEnvoyes,

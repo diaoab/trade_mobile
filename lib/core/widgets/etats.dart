@@ -68,9 +68,14 @@ class EtatVide extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
       child: Column(
         children: [
-          Icon(icone, size: 36, color: c.texteFaible),
-          const SizedBox(height: AppEspace.s),
-          Text(titre, style: AppTypo.style(taille: 20, graisse: FontWeight.w600, couleur: c.texte)),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+            child: Icon(icone, size: 32, color: c.encre),
+          ),
+          const SizedBox(height: AppEspace.l),
+          Text(titre, style: AppTypo.style(taille: 22, graisse: FontWeight.w700, interlettre: -0.3, couleur: c.texte)),
           const SizedBox(height: AppEspace.s),
           TexteDiscret(texte, alignement: TextAlign.center),
         ],

@@ -39,6 +39,13 @@ class Format {
     return d == null ? '—' : DateFormat('d MMM', 'fr_FR').format(d);
   }
 
+  /// 12 mars, ou 12 mars 2024 pour une autre année que celle en cours.
+  static String dateProche(String? valeur, {DateTime? maintenant}) {
+    final d = _date(valeur);
+    if (d == null) return '—';
+    return DateFormat(d.year == (maintenant ?? DateTime.now()).year ? 'd MMM' : 'd MMM y', 'fr_FR').format(d);
+  }
+
   /// Saisie souple des montants : virgule décimale et espaces acceptés.
   static double? lireNombre(String texte) =>
       double.tryParse(texte.replaceAll(RegExp(r'[\s  ]'), '').replaceAll(',', '.'));

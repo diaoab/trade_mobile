@@ -9,10 +9,10 @@ class PortfolioLoading extends PortfolioState {}
 class PortfolioLoaded extends PortfolioState {
   final Portfolio portfolio;
 
-  /// Échec d'un ajout ou d'une suppression : le portefeuille reste affiché.
+  /// Échec d'un ajout, d'une vente ou d'une suppression : le portefeuille reste affiché.
   final String? erreurAction;
 
-  /// Incrémenté à chaque ajout réussi, pour fermer le formulaire.
+  /// Incrémenté à chaque ajout ou vente enregistrés, pour fermer le formulaire.
   final int ajouts;
 
   PortfolioLoaded(this.portfolio, {this.erreurAction, this.ajouts = 0});

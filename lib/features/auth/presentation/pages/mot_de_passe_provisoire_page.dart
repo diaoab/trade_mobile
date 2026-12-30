@@ -6,6 +6,7 @@ import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_typo.dart';
 import '../../../../core/widgets/app_bouton.dart';
 import '../../../../core/widgets/app_champ_texte.dart';
+import '../../../../core/widgets/app_ecran.dart';
 import '../../../../injection_container.dart';
 import '../../../account/domain/usecases/change_password.dart';
 import '../bloc/auth_bloc.dart';
@@ -70,30 +71,17 @@ class _MotDePasseProvisoirePageState extends State<MotDePasseProvisoirePage> {
     final auth = context.watch<AuthBloc>().state;
     final email = auth is Authenticated ? auth.user.email : '';
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, AppEspace.xxl, AppEspace.gouttiere, AppEspace.xl),
-          child: AutofillGroup(
-            child: Column(
+      body: AppEcran(
+        titre: 'Choisis ton mot de passe',
+        sousTitre: 'Ton compte $email a été créé avec un mot de passe provisoire. '
+            'Remplace-le par un mot de passe personnel pour continuer.',
+        enfants: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, AppEspace.l, AppEspace.gouttiere, 0),
+            child: AutofillGroup(
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.encre.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
-                  child: Icon(Icons.lock_reset_rounded, color: c.encre, size: 30),
-                ),
-                const SizedBox(height: AppEspace.l),
-                Text('Choisis ton mot de passe',
-                    style: AppTypo.style(taille: 26, graisse: FontWeight.w700, couleur: c.texte)),
-                const SizedBox(height: AppEspace.s),
-                Text(
-                  'Ton compte $email a été créé avec un mot de passe provisoire. '
-                  'Remplace-le par un mot de passe personnel pour continuer.',
-                  style: AppTypo.style(taille: 15, couleur: c.texteMoyen, hauteur: 1.4),
-                ),
-                const SizedBox(height: AppEspace.xl),
                 AppChampTexte(
                   libelle: 'Mot de passe provisoire',
                   controller: _provisoire,
@@ -134,9 +122,10 @@ class _MotDePasseProvisoirePageState extends State<MotDePasseProvisoirePage> {
                   ),
                 ),
               ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

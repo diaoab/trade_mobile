@@ -6,23 +6,21 @@ import '../../../../core/theme/app_typo.dart';
 import '../../../../core/utils/format.dart';
 import '../../domain/entities/portfolio.dart';
 
-/// Répartition par titre : nuances neutres, la couleur restant réservée aux
-/// gains et pertes.
+/// Répartition par titre, sur le panneau de tête. Ni vert ni rouge : ces
+/// couleurs restent réservées aux gains et pertes.
 class Allocation extends StatelessWidget {
   final Portfolio portfolio;
   const Allocation({super.key, required this.portfolio});
 
-  static const _clair = [Color(0xFF1C1B17), Color(0xFF5E594C), Color(0xFF8F8878), Color(0xFFB8AF9A), Color(0xFF2F5FB3), Color(0xFFB06D0E)];
-  static const _sombre = [Color(0xFFF5F5F4), Color(0xFFB5B4B0), Color(0xFF7D7C78), Color(0xFF4C4B48), Color(0xFF5B8DEF), Color(0xFFE09A3A)];
+  static const _nuances = [Color(0xFF8FE0DA), Color(0xFFD3B8FA), Color(0xFF9CCBFA), Color(0xFFF3D9A4), Color(0xFF4FA3AB), Color(0xFFE6EFEF)];
 
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final nuances = Theme.of(context).brightness == Brightness.dark ? _sombre : _clair;
     final total = portfolio.totaux.valeur == 0 ? 1 : portfolio.totaux.valeur;
     final parts = [
       for (final (i, p) in portfolio.positions.where((p) => p.valorisation != null).indexed)
-        (p.nom, p.valorisation!.valeur / total, nuances[i % nuances.length]),
+        (p.nom, p.valorisation!.valeur / total, _nuances[i % _nuances.length]),
     ];
     if (parts.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -33,7 +31,7 @@ class Allocation extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: 8,
+              height: 10,
               child: Row(children: [
                 for (final (_, part, couleur) in parts)
                   Expanded(
@@ -53,7 +51,7 @@ class Allocation extends StatelessWidget {
                   Container(width: 8, height: 8, decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(2))),
                   const SizedBox(width: 6),
                   Text('$nom ${Format.nombre(part * 100)} %',
-                      style: AppTypo.style(taille: 13, couleur: c.texteMoyen, tabulaire: true)),
+                      style: AppTypo.style(taille: 14, couleur: c.texteMoyen, tabulaire: true)),
                 ]),
             ],
           ),

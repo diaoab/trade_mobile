@@ -8,14 +8,27 @@ import '../../../../core/utils/format.dart';
 import '../../../../core/widgets/app_section.dart';
 import '../../../../core/widgets/etats.dart';
 import '../../../../core/widgets/indicateurs.dart';
-import '../../domain/entities/analysis.dart';
 import '../../domain/entities/simulation_achat.dart';
 
 /// « Et si j'investissais… » : combien d'actions, combien de frais, quel
 /// dividende et quel résultat selon l'évolution du cours.
 class SimulateurSection extends StatefulWidget {
-  final Analysis analyse;
-  const SimulateurSection({super.key, required this.analyse});
+  final String nom;
+  final double cours;
+  final String? seance;
+  final double? fraisAllerRetour;
+
+  /// Prochain dividende par action, s'il est connu.
+  final double? dividende;
+
+  const SimulateurSection({
+    super.key,
+    required this.nom,
+    required this.cours,
+    this.seance,
+    this.fraisAllerRetour,
+    this.dividende,
+  });
 
   /// Frais par défaut si le compte n'en renvoie pas (même valeur que l'API).
   static const double fraisParDefaut = 2;
@@ -38,19 +51,23 @@ class _SimulateurSectionState extends State<SimulateurSection> {
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final a = widget.analyse;
+    final a = widget;
     final budget = Format.lireNombre(_budget.text) ?? 0;
     final sim = SimulationAchat(
       budget: budget,
       cours: a.cours,
       fraisAllerRetour: a.fraisAllerRetour ?? SimulateurSection.fraisParDefaut,
-      dividendeParAction: a.dividende?.montant,
+      dividendeParAction: a.dividende,
     );
     final assez = sim.quantite > 0;
 
     return AppSection(
       titre: 'Simuler un achat',
       enfants: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, 0, AppEspace.gouttiere, AppEspace.s),
+          child: Text('Montant à investir', style: AppTypo.style(taille: 14, graisse: FontWeight.w600, couleur: c.texte)),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere),
           child: TextField(
@@ -60,8 +77,9 @@ class _SimulateurSectionState extends State<SimulateurSection> {
             onChanged: (_) => setState(() {}),
             style: AppTypo.style(taille: 22, graisse: FontWeight.w600, couleur: c.texte, tabulaire: true),
             decoration: InputDecoration(
-              labelText: 'Montant à investir',
+              hintText: 'Montant à investir',
               suffixText: 'FCFA',
+              suffixStyle: AppTypo.style(taille: 17, couleur: c.texteMoyen),
               filled: true,
               fillColor: c.champ,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -110,7 +128,7 @@ class _SimulateurSectionState extends State<SimulateurSection> {
             child: TexteDiscret(
               'Au cours de ${Format.nombre(sim.cours)} FCFA (séance du ${Format.date(a.seance)}), avec '
               '${Format.nombre(sim.fraisAllerRetour, decimales: 1)} % de frais pour un aller-retour '
-              '(modifiable dans Compte). Le cours doit monter d’au moins '
+              '${a.fraisAllerRetour == null ? '(estimation habituelle)' : '(modifiable dans Compte)'}. Le cours doit monter d’au moins '
               '${Format.pourcentage(sim.hausseEquilibre, decimales: 1)} pour couvrir les frais.',
             ),
           ),

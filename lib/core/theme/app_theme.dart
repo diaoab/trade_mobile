@@ -3,16 +3,18 @@ import 'package:flutter/services.dart';
 
 import 'app_color.dart';
 
-/// Thème unique, sombre (style fintech) : l'app ne suit pas le réglage
-/// clair / sombre du téléphone.
+/// Thèmes clair et sombre : l'app suit le réglage du téléphone.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData theme() {
-    const c = AppColor.nuit;
-    final base = ThemeData(brightness: Brightness.dark, useMaterial3: true);
+  static ThemeData light() => _theme(AppColor.clair, Brightness.light);
+  static ThemeData dark() => _theme(AppColor.nuit, Brightness.dark);
+  static ThemeData theme() => light();
+
+  static ThemeData _theme(AppColor c, Brightness luminosite) {
+    final base = ThemeData(brightness: luminosite, useMaterial3: true);
     return base.copyWith(
-      extensions: const [c],
+      extensions: [c],
       scaffoldBackgroundColor: c.fond,
       canvasColor: c.fond,
       colorScheme: base.colorScheme.copyWith(
@@ -24,8 +26,9 @@ class AppTheme {
         error: c.baisse,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: c.fond,
-        foregroundColor: c.texte,
+        // Prolonge le panneau de tête de l'écran.
+        backgroundColor: AppColor.lagune,
+        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -33,29 +36,37 @@ class AppTheme {
       ),
       dividerColor: c.separateur,
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.surface,
-        indicatorColor: c.encre.withValues(alpha: 0.16),
+        backgroundColor: c.fond,
+        indicatorColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.encre : c.texteMoyen, size: 24),
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.encre : c.texteFaible, size: 26),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
             fontSize: 11,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
-            color: s.contains(WidgetState.selected) ? c.encre : c.texteMoyen,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: s.contains(WidgetState.selected) ? c.encre : c.texteFaible,
           ),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.surface,
+        backgroundColor: c.fond,
         surfaceTintColor: Colors.transparent,
         dragHandleColor: c.separateur,
       ),
-      dialogTheme: DialogThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent),
+      dialogTheme: DialogThemeData(backgroundColor: c.fond, surfaceTintColor: Colors.transparent),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: c.fond,
+        surfaceTintColor: Colors.transparent,
+        headerForegroundColor: c.texte,
+        dividerColor: c.separateur,
+        inputDecorationTheme: InputDecorationThemeData(filled: true, fillColor: c.champ),
+      ),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.encre : c.champ),
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.surEncre : c.texteMoyen),
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.surEncre : c.texteFaible),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: c.encre),
@@ -65,14 +76,11 @@ class AppTheme {
         selectionHandleColor: c.encre,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: c.champ,
-        contentTextStyle: TextStyle(color: c.texte),
+        backgroundColor: AppColor.lagune,
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
-
-  /// Anciens points d'entrée : même thème sombre.
-  static ThemeData light() => theme();
-  static ThemeData dark() => theme();
 }

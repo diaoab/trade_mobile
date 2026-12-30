@@ -8,7 +8,7 @@ class Sparkline extends StatelessWidget {
   final double largeur;
   final double hauteur;
 
-  const Sparkline({super.key, required this.valeurs, this.largeur = 64, this.hauteur = 28});
+  const Sparkline({super.key, required this.valeurs, this.largeur = 56, this.hauteur = 30});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,8 @@ class _SparklinePainter extends CustomPainter {
       chemin,
       Paint()
         ..color = couleur
-        ..strokeWidth = 1.5
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round,
     );

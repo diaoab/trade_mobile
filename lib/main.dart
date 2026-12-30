@@ -51,8 +51,8 @@ class _MyAppState extends State<MyApp> {
         navigatorKey: _navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Financial AI Advisor',
-        theme: AppTheme.theme(),
-        themeMode: ThemeMode.dark,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: const [
@@ -75,9 +75,9 @@ class _MyAppState extends State<MyApp> {
                       : AppRouter.loginRoute;
               _navigatorKey.currentState?.pushNamedAndRemoveUntil(route, (_) => false);
             },
-            // Fond sombre partout : icônes de la barre d'état en clair.
+            // Écrans sans panneau de tête ; AppEcran choisit pour les autres.
             child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.light,
+              value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
               child: MediaQuery(
                 data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.5)),
                 child: child!,

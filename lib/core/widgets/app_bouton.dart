@@ -4,7 +4,7 @@ import '../theme/app_color.dart';
 import '../theme/app_dimensions.dart';
 import '../theme/app_typo.dart';
 
-/// Bouton principal (encre pleine) ou secondaire (surface).
+/// Bouton principal (encre pleine) ou secondaire (fond discret).
 class AppBouton extends StatelessWidget {
   final String libelle;
 
@@ -29,7 +29,7 @@ class AppBouton extends StatelessWidget {
     return Opacity(
       opacity: onPressed == null ? 0.35 : 1,
       child: SizedBox(
-        height: 52,
+        height: 54,
         child: TextButton(
           onPressed: actif ? onPressed : null,
           style: TextButton.styleFrom(
@@ -37,8 +37,7 @@ class AppBouton extends StatelessWidget {
             disabledBackgroundColor: secondaire ? c.champ : c.encre,
             foregroundColor: texte,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRayon.l),
-              side: secondaire ? BorderSide(color: c.separateur) : BorderSide.none,
+              borderRadius: BorderRadius.circular(AppRayon.xl),
             ),
           ),
           child: enChargement

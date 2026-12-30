@@ -42,17 +42,16 @@ class BandeauCoursAnciens extends StatelessWidget {
         container: true,
         label: 'Avertissement',
         child: Container(
-          padding: const EdgeInsets.all(AppEspace.m),
+          padding: const EdgeInsets.all(AppEspace.l),
           decoration: BoxDecoration(
             color: c.prudence.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: c.prudence.withValues(alpha: 0.45)),
+            borderRadius: BorderRadius.circular(AppRayon.xl),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(Icons.warning_amber_rounded, size: 20, color: c.prudence),
-              const SizedBox(width: AppEspace.s),
+              const SizedBox(width: AppEspace.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,15 +92,15 @@ class BoutonCoursDuJour extends StatelessWidget {
       onPressed: enCours ? null : onPressed,
       style: TextButton.styleFrom(
         foregroundColor: c.encre,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        backgroundColor: c.encre.withValues(alpha: 0.12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        backgroundColor: c.encre.withValues(alpha: 0.10),
+        shape: const StadiumBorder(),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       icon: enCours
           ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.encre))
-          : const Icon(Icons.download_rounded, size: 18),
+          : const Icon(Icons.refresh_rounded, size: 18),
       label: Text(enCours ? 'Récupération…' : 'Récupérer les cours du jour',
           style: AppTypo.style(taille: 14, graisse: FontWeight.w600, couleur: c.encre)),
     );

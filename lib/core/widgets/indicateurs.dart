@@ -34,27 +34,44 @@ class SignalTag extends StatelessWidget {
   }
 }
 
-/// Variation en pastille pleine, comme dans l'app Bourse d'iOS.
+/// Variation signée : la couleur suffit, sans pastille.
 class ChangePill extends StatelessWidget {
   final num? valeur;
   const ChangePill({super.key, required this.valeur});
 
   @override
+  Widget build(BuildContext context) => Text(Format.pourcentage(valeur),
+      textAlign: TextAlign.right,
+      style: AppTypo.style(
+          taille: 14, graisse: FontWeight.w600, couleur: context.couleurs.variation(valeur), tabulaire: true));
+}
+
+/// Code ou initiales d'un titre dans un carré doux : repère visuel des listes.
+class MonogrammeTitre extends StatelessWidget {
+  final String nom;
+
+  /// Code BRVM, plus parlant que des initiales (« Bank of Africa » ×7).
+  final String? code;
+  const MonogrammeTitre(this.nom, {super.key, this.code});
+
+  @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final v = valeur;
-    final couleur = c.variation(v);
-    final neutre = v == null || v == 0;
-    return Container(
-      constraints: const BoxConstraints(minWidth: 76),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: neutre ? c.champ : couleur.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
+    final lettres = nom.trim().substring(0, nom.trim().length.clamp(0, 2)).toUpperCase();
+    return ExcludeSemantics(
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(AppRayon.l)),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(code ?? lettres,
+              textScaler: TextScaler.noScaling,
+              style: AppTypo.style(taille: code == null ? 15 : 12, graisse: FontWeight.w700, couleur: c.encre)),
+        ),
       ),
-      child: Text(Format.pourcentage(v),
-          textAlign: TextAlign.right,
-          style: AppTypo.style(taille: 14, graisse: FontWeight.w700, couleur: couleur, tabulaire: true)),
     );
   }
 }
@@ -128,8 +145,8 @@ class Segmente<T> extends StatelessWidget {
     final c = context.couleurs;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere),
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(AppRayon.s + 1)),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(AppRayon.l)),
       child: Row(
         children: [
           for (final option in options)
@@ -139,11 +156,11 @@ class Segmente<T> extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  height: 30,
+                  height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: option == valeur ? c.champ : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRayon.s - 1),
+                    borderRadius: BorderRadius.circular(AppRayon.l - 3),
                   ),
                   child: Text(libelle(option),
                       style: AppTypo.style(

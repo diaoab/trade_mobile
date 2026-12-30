@@ -47,7 +47,7 @@ class _AppChampTexteState extends State<AppChampTexte> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.libelle, style: AppTypo.style(taille: 13, graisse: FontWeight.w500, couleur: c.texteMoyen)),
+        Text(widget.libelle, style: AppTypo.style(taille: 14, graisse: FontWeight.w600, couleur: c.texte)),
         const SizedBox(height: AppEspace.s),
         TextField(
           controller: widget.controller,
@@ -68,7 +68,7 @@ class _AppChampTexteState extends State<AppChampTexte> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRayon.l),
-              borderSide: BorderSide(color: c.separateur),
+              borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRayon.l),

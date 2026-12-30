@@ -4,52 +4,42 @@ import '../theme/app_color.dart';
 import '../theme/app_dimensions.dart';
 import '../theme/app_typo.dart';
 
-/// Bloc titré d'un écran : titre discret en capitales, action à droite, et
-/// contenu posé sur une carte arrondie ([carte] faux : directement sur le fond).
+/// Bloc titré d'un écran : grand titre, action à droite, et contenu posé
+/// directement sur la feuille. C'est le blanc qui sépare, pas un cadre.
 class AppSection extends StatelessWidget {
   final String? titre;
   final Widget? action;
   final List<Widget> enfants;
-  final bool carte;
 
-  const AppSection({super.key, this.titre, this.action, required this.enfants, this.carte = true});
+  const AppSection({super.key, this.titre, this.action, required this.enfants});
 
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
+    final entete = titre != null || action != null;
     return Padding(
-      padding: const EdgeInsets.only(top: AppEspace.xxl),
+      padding: EdgeInsets.only(top: entete ? AppEspace.xxl : AppEspace.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (titre != null || action != null)
+          if (entete)
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, 0, AppEspace.gouttiere, 8),
+              padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, 0, AppEspace.gouttiere, AppEspace.s),
               child: Row(
                 children: [
                   if (titre != null)
                     Expanded(
-                      child: Text(titre!.toUpperCase(),
-                          style: AppTypo.style(taille: 12, graisse: FontWeight.w700, couleur: c.texteMoyen, interlettre: 0.8)),
+                      child: Semantics(
+                        header: true,
+                        child: Text(titre!,
+                            style: AppTypo.style(taille: 21, graisse: FontWeight.w700, couleur: c.texte, interlettre: -0.4)),
+                      ),
                     ),
                   ?action,
                 ],
               ),
             ),
-          if (carte)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: AppEspace.carte),
-              padding: const EdgeInsets.symmetric(vertical: AppEspace.m),
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: BorderRadius.circular(AppRayon.carte),
-                border: Border.all(color: c.separateur.withValues(alpha: 0.6), width: 0.6),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants),
-            )
-          else
-            ...enfants,
+          ...enfants,
         ],
       ),
     );

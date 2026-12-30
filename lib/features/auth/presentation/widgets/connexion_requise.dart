@@ -48,10 +48,10 @@ class ConnexionRequise extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
-            child: Icon(icone, size: 28, color: c.texte),
+            child: Icon(icone, size: 28, color: c.encre),
           ),
           const SizedBox(height: AppEspace.l),
-          Text(titre, style: AppTypo.style(taille: 22, graisse: FontWeight.w700, couleur: c.texte, interlettre: -0.3)),
+          Text(titre, style: AppTypo.style(taille: 26, graisse: FontWeight.w700, couleur: c.texte, interlettre: -0.6)),
           const SizedBox(height: AppEspace.s),
           _Invitation(raison: raison),
         ],
@@ -103,29 +103,29 @@ class BandeauDemo extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppEspace.gouttiere, AppEspace.s, AppEspace.gouttiere, AppEspace.s),
       child: Material(
-        color: c.encre,
-        borderRadius: BorderRadius.circular(14),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => context.read<AuthBloc>().add(ConnexionDemandee(creation: true)),
           child: Padding(
-            padding: const EdgeInsets.all(AppEspace.m),
+            padding: const EdgeInsets.all(AppEspace.l),
             child: Row(
               children: [
-                Icon(Icons.visibility_outlined, color: c.surEncre, size: 22),
+                Icon(Icons.visibility_outlined, color: c.encre, size: 24),
                 const SizedBox(width: AppEspace.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Mode démo', style: AppTypo.style(taille: 15, graisse: FontWeight.w600, couleur: c.surEncre)),
+                      Text('Mode démo', style: AppTypo.style(taille: 15, graisse: FontWeight.w700, couleur: c.texte)),
                       const SizedBox(height: 2),
                       Text('Créez un compte pour suivre vos titres, votre portefeuille et recevoir des alertes.',
-                          style: AppTypo.style(taille: 13, couleur: c.surEncre.withValues(alpha: 0.75), hauteur: 1.35)),
+                          style: AppTypo.style(taille: 14, couleur: c.texteMoyen, hauteur: 1.35)),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right, color: c.surEncre),
+                Icon(Icons.chevron_right, color: c.texteFaible),
               ],
             ),
           ),

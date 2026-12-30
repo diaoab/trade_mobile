@@ -13,7 +13,8 @@ class BoutonFavori extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.couleurs;
+    // Toujours posé sur le panneau lagune.
+    const c = AppColor.surPanneau;
     return BlocConsumer<FavoritesBloc, FavoritesState>(
       // Refus de l'API (limite de l'offre gratuite…) : message.
       listenWhen: (a, b) => b.erreur != null && a.erreur != b.erreur,
