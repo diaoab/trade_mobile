@@ -5,6 +5,7 @@ import '../../../../core/theme/app_color.dart';
 import '../../../../core/theme/app_dimensions.dart';
 import '../../../../core/theme/app_typo.dart';
 import '../../../../core/utils/format.dart';
+import '../../../market/domain/entities/market_entry.dart';
 import '../../domain/entities/analysis.dart';
 
 /// Bloc du signal : décision, score, jauge 0-100 remplie jusqu'au score avec
@@ -129,6 +130,37 @@ class SignalPanel extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Remplace le signal quand il manque des cours récents.
+class CarteHistoriqueIncomplet extends StatelessWidget {
+  final HistoriqueIncomplet trou;
+  const CarteHistoriqueIncomplet({super.key, required this.trou});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.couleurs;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(AppRayon.xl)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('SIGNAL DU MOTEUR',
+              style: AppTypo.style(taille: 12, graisse: FontWeight.w600, couleur: c.texteMoyen, interlettre: 0.4)),
+          const SizedBox(height: 2),
+          Text(kHistoriqueIncomplet, style: AppTypo.style(taille: 24, graisse: FontWeight.w700, couleur: c.texte)),
+          const SizedBox(height: AppEspace.s),
+          Text(
+            'Il manque les cours entre le ${Format.date(trou.depuis)} et le ${Format.date(trou.jusqua)}. '
+            'Le signal reviendra quand l’historique sera complété.',
+            style: AppTypo.style(taille: 15, couleur: c.texteMoyen, hauteur: 1.4),
           ),
         ],
       ),

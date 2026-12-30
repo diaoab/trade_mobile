@@ -101,64 +101,68 @@ class AnalysisPage extends StatelessWidget {
           ],
         ),
       ),
-      BandeauCoursAnciens(date: a.seance, portee: 'Le cours, le graphique et le signal'),
+      BandeauCoursAnciens(date: a.seance, portee: a.incomplet == null ? 'Le cours, le graphique et le signal' : 'Le cours et le graphique'),
       const SizedBox(height: 20),
       PriceChart(graphique: a.graphique),
       const SizedBox(height: 28),
-      SignalPanel(resultat: a.resultat),
-      AppSection(
-        titre: 'Détail par indicateur',
-        action: Text('${a.resultat.positifs} ↑ · ${a.resultat.negatifs} ↓ · ${a.resultat.neutres} =',
-            style: AppTypo.style(taille: 13, couleur: c.texteFaible, tabulaire: true)),
-        enfants: [
-          for (var i = 0; i < details.length; i++) IndicatorRow(detail: details[i], derniere: i == details.length - 1),
-          for (final alerte in a.resultat.alertesLiquidite)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere, vertical: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.warning_amber_outlined, size: 16, color: c.prudence),
-                  const SizedBox(width: AppEspace.s),
-                  Expanded(child: Text(alerte, style: AppTypo.style(taille: 14, couleur: c.prudence, hauteur: 1.4))),
-                ],
+      if (a.incomplet case final trou?)
+        CarteHistoriqueIncomplet(trou: trou)
+      else ...[
+        SignalPanel(resultat: a.resultat),
+        AppSection(
+          titre: 'Détail par indicateur',
+          action: Text('${a.resultat.positifs} ↑ · ${a.resultat.negatifs} ↓ · ${a.resultat.neutres} =',
+              style: AppTypo.style(taille: 13, couleur: c.texteFaible, tabulaire: true)),
+          enfants: [
+            for (var i = 0; i < details.length; i++) IndicatorRow(detail: details[i], derniere: i == details.length - 1),
+            for (final alerte in a.resultat.alertesLiquidite)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere, vertical: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.warning_amber_outlined, size: 16, color: c.prudence),
+                    const SizedBox(width: AppEspace.s),
+                    Expanded(child: Text(alerte, style: AppTypo.style(taille: 14, couleur: c.prudence, hauteur: 1.4))),
+                  ],
+                ),
               ),
-            ),
-        ],
-      ),
-      AppSection(
-        titre: 'Modèle statistique',
-        enfants: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere),
-            child: probabilite == null
-                ? const TexteDiscret('Indisponible pour cette séance : le signal repose sur l’analyse technique seule.')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        TextSpan(children: [
-                          TextSpan(
-                              text: '${Format.nombre(probabilite * 100)} %',
-                              style: const TextStyle(fontWeight: FontWeight.w600)),
-                          TextSpan(
-                            text: ' de probabilité de surperformance'
-                                '${a.prediction.horizonJours != null ? ' à ${a.prediction.horizonJours} séances' : ''}',
-                            style: TextStyle(color: c.texteMoyen),
-                          ),
-                        ]),
-                        style: AppTypo.style(taille: 17, couleur: c.texte, tabulaire: true),
-                      ),
-                      if (!a.prediction.compte) ...[
-                        const SizedBox(height: 6),
-                        const TexteDiscret(
-                            'Indicatif : le modèle ne fait pas encore mieux qu’une référence naïve et n’entre pas dans le score.'),
+          ],
+        ),
+        AppSection(
+          titre: 'Modèle statistique',
+          enfants: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppEspace.gouttiere),
+              child: probabilite == null
+                  ? const TexteDiscret('Indisponible pour cette séance : le signal repose sur l’analyse technique seule.')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                                text: '${Format.nombre(probabilite * 100)} %',
+                                style: const TextStyle(fontWeight: FontWeight.w600)),
+                            TextSpan(
+                              text: ' de probabilité de surperformance'
+                                  '${a.prediction.horizonJours != null ? ' à ${a.prediction.horizonJours} séances' : ''}',
+                              style: TextStyle(color: c.texteMoyen),
+                            ),
+                          ]),
+                          style: AppTypo.style(taille: 17, couleur: c.texte, tabulaire: true),
+                        ),
+                        if (!a.prediction.compte) ...[
+                          const SizedBox(height: 6),
+                          const TexteDiscret(
+                              'Indicatif : le modèle ne fait pas encore mieux qu’une référence naïve et n’entre pas dans le score.'),
+                        ],
                       ],
-                    ],
-                  ),
-          ),
-        ],
-      ),
+                    ),
+            ),
+          ],
+        ),
+      ],
       if (dividende != null)
         AppSection(
           titre: 'Prochain dividende',
@@ -172,7 +176,10 @@ class AnalysisPage extends StatelessWidget {
           ],
         ),
       SimulateurSection(analyse: a),
-      if (estInvite(context))
+      // L'assistant explique le signal : rien à expliquer sans lui.
+      if (a.incomplet != null)
+        const SizedBox.shrink()
+      else if (estInvite(context))
         const AppSection(
           titre: 'Assistant',
           enfants: [

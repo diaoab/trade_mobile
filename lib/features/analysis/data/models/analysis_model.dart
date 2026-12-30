@@ -12,6 +12,7 @@ class AnalysisModel extends Analysis {
     required super.prediction,
     super.dividende,
     required super.graphique,
+    super.incomplet,
     super.fraisAllerRetour,
   });
 
@@ -59,6 +60,7 @@ class AnalysisModel extends Analysis {
         horizonJours: ml['horizon_days'] as int?,
       ),
       dividende: DividendeModel.fromJson(json['dividend']),
+      incomplet: incompletDepuisJson(json['incomplete']),
       fraisAllerRetour: nombreOuNull(json['round_trip_fee']),
       graphique: SeriesGraphique(
         dates: (chart['dates'] as List? ?? const []).cast<String>(),

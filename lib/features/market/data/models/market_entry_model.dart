@@ -18,6 +18,10 @@ class DividendeModel extends Dividende {
   }
 }
 
+HistoriqueIncomplet? incompletDepuisJson(Object? json) => json is Map<String, dynamic>
+    ? HistoriqueIncomplet(depuis: json['from'] as String, jusqua: json['to'] as String)
+    : null;
+
 class MarketEntryModel extends MarketEntry {
   const MarketEntryModel({
     required super.symbol,
@@ -30,6 +34,7 @@ class MarketEntryModel extends MarketEntry {
     super.score,
     super.changements,
     super.dividende,
+    super.incomplet,
     super.spark,
   });
 
@@ -44,6 +49,7 @@ class MarketEntryModel extends MarketEntry {
         score: nombreOuNull(json['score']),
         changements: (json['changes'] as List?)?.cast<String>() ?? const [],
         dividende: DividendeModel.fromJson(json['dividend']),
+        incomplet: incompletDepuisJson(json['incomplete']),
         spark: serie(json['spark']),
       );
 }

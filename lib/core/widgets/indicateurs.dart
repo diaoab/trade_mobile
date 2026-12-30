@@ -11,12 +11,15 @@ class SignalTag extends StatelessWidget {
   final String? decision;
   final bool grand;
 
-  const SignalTag({super.key, required this.decision, this.grand = false});
+  /// Cours manquants : « Historique incomplet » à la place du signal.
+  final bool incomplet;
+
+  const SignalTag({super.key, required this.decision, this.grand = false, this.incomplet = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.couleurs;
-    final signal = Signal.depuis(decision);
+    final signal = incomplet ? null : Signal.depuis(decision);
     final couleur = signal?.couleur(c) ?? c.texteFaible;
     final taillePoint = grand ? 10.0 : 7.0;
     return Row(
@@ -24,7 +27,7 @@ class SignalTag extends StatelessWidget {
       children: [
         Container(width: taillePoint, height: taillePoint, decoration: BoxDecoration(color: couleur, shape: BoxShape.circle)),
         SizedBox(width: grand ? 8 : 6),
-        Text(signal?.libelle ?? decision ?? 'Sans signal',
+        Text(incomplet ? kHistoriqueIncomplet : signal?.libelle ?? decision ?? 'Sans signal',
             style: AppTypo.style(taille: grand ? 20 : 13, graisse: FontWeight.w600, couleur: couleur)),
       ],
     );

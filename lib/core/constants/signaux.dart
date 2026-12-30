@@ -30,5 +30,8 @@ enum Signal {
 const double kSeuilConserver = 45;
 const double kSeuilAchat = 70;
 
+/// Affiché à la place du signal quand il manque des cours récents.
+const String kHistoriqueIncomplet = 'Historique incomplet';
+
 const String kAvertissement =
     'Outil d’aide à l’analyse. Les signaux sont expérimentaux et ne constituent pas un conseil en investissement.';

@@ -96,6 +96,9 @@ class Analysis extends Equatable {
   final Dividende? dividende;
   final SeriesGraphique graphique;
 
+  /// Non null : cours manquants, le signal est masqué.
+  final HistoriqueIncomplet? incomplet;
+
   /// Frais d'un aller-retour (achat + vente), en % : réglage du compte.
   final double? fraisAllerRetour;
 
@@ -109,12 +112,13 @@ class Analysis extends Equatable {
     required this.prediction,
     this.dividende,
     required this.graphique,
+    this.incomplet,
     this.fraisAllerRetour,
   });
 
   @override
   List<Object?> get props =>
-      [symbol, nom, cours, variation, seance, resultat, prediction, dividende, graphique, fraisAllerRetour];
+      [symbol, nom, cours, variation, seance, resultat, prediction, dividende, graphique, incomplet, fraisAllerRetour];
 }
 
 /// Message de la conversation avec l'assistant.

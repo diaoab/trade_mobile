@@ -104,6 +104,7 @@ class _Repartition extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.couleurs;
     final comptes = {for (final s in Signal.values) s: titres.where((t) => t.decision == s.code).length};
+    final incomplets = titres.where((t) => t.incomplet != null).length;
     return Container(
       margin: const EdgeInsets.fromLTRB(AppEspace.carte, AppEspace.l, AppEspace.carte, 0),
       padding: const EdgeInsets.all(AppEspace.l),
@@ -118,39 +119,49 @@ class _Repartition extends StatelessWidget {
           Text('SIGNAUX DU MOTEUR',
               style: AppTypo.style(taille: 12, graisse: FontWeight.w700, couleur: c.texteMoyen, interlettre: 0.8)),
           const SizedBox(height: AppEspace.m),
-          Row(
-            children: [
-              for (final s in Signal.values)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${comptes[s]}',
-                          style: AppTypo.style(taille: 28, graisse: FontWeight.w700, couleur: s.couleur(c), tabulaire: true)),
-                      Text(s.libelle, style: AppTypo.style(taille: 13, couleur: c.texteMoyen)),
-                    ],
+          if (incomplets > 0) ...[
+            Text(kHistoriqueIncomplet, style: AppTypo.style(taille: 17, graisse: FontWeight.w700, couleur: c.texte)),
+            const SizedBox(height: 4),
+            TexteDiscret(incomplets == titres.length
+                ? 'Il manque des cours récents : aucun signal n’est affiché en attendant.'
+                : 'Il manque des cours récents pour $incomplets titre${incomplets > 1 ? 's' : ''} sur ${titres.length} : leur signal est masqué.'),
+          ],
+          if (incomplets > 0 && incomplets < titres.length) const SizedBox(height: AppEspace.m),
+          if (incomplets < titres.length) ...[
+            Row(
+              children: [
+                for (final s in Signal.values)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${comptes[s]}',
+                            style: AppTypo.style(taille: 28, graisse: FontWeight.w700, couleur: s.couleur(c), tabulaire: true)),
+                        Text(s.libelle, style: AppTypo.style(taille: 13, couleur: c.texteMoyen)),
+                      ],
+                    ),
                   ),
+              ],
+            ),
+            const SizedBox(height: AppEspace.m),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                height: 8,
+                color: c.champ,
+                child: Row(
+                  children: [
+                    for (final s in Signal.values)
+                      if (comptes[s]! > 0)
+                        Expanded(
+                          flex: comptes[s]!,
+                          child: Container(margin: const EdgeInsets.only(right: 2), color: s.couleur(c)),
+                        ),
+                  ],
                 ),
-            ],
-          ),
-          const SizedBox(height: AppEspace.m),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Container(
-              height: 8,
-              color: c.champ,
-              child: Row(
-                children: [
-                  for (final s in Signal.values)
-                    if (comptes[s]! > 0)
-                      Expanded(
-                        flex: comptes[s]!,
-                        child: Container(margin: const EdgeInsets.only(right: 2), color: s.couleur(c)),
-                      ),
-                ],
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -246,7 +257,7 @@ class _LigneTitre extends StatelessWidget {
                 spacing: 10,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  SignalTag(decision: titre.decision),
+                  SignalTag(decision: titre.decision, incomplet: titre.incomplet != null),
                   if (dividende != null && dividende.joursRestants <= 7)
                     Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.event_outlined, size: 12, color: c.prudence),

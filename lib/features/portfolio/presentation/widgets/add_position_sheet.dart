@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +16,7 @@ import '../../../../core/widgets/etats.dart';
 import '../../../../injection_container.dart';
 import '../../../market/domain/entities/market_entry.dart';
 import '../../../market/domain/usecases/get_market.dart';
+import '../../../market/domain/usecases/rafraichir_cours.dart';
 import '../../domain/entities/portfolio.dart';
 import '../bloc/portfolio_bloc.dart';
 import '../bloc/portfolio_event.dart';
@@ -51,7 +54,19 @@ class _AjoutPositionState extends State<_AjoutPosition> {
     super.initState();
     final etat = context.read<PortfolioBloc>().state;
     _ajoutsAvant = etat is PortfolioLoaded ? etat.ajouts : 0;
-    _titres = sl<GetMarket>()().then((r) => r.fold((f) => throw f.errorMessage, (t) => t));
+    _titres = _chargerTitres();
+  }
+
+  /// Relit les cours du jour avant d'afficher les titres : le prix montré est
+  /// celui de l'achat. Sans réponse rapide, on garde le dernier cours connu.
+  Future<List<MarketEntry>> _chargerTitres() async {
+    try {
+      await sl<RafraichirCours>()().timeout(const Duration(seconds: 10));
+    } on TimeoutException {
+      // Le serveur réessaiera au moment de l'achat.
+    }
+    final resultat = await sl<GetMarket>()();
+    return resultat.fold((f) => throw f.errorMessage, (t) => t);
   }
 
   @override
@@ -207,7 +222,9 @@ class _CoursFixe extends StatelessWidget {
                 ancien
                     ? 'Dernier cours connu : ${Format.date(t.date)}. Le cours du jour sera cherché à l’achat ; '
                         'sans lui, l’achat sera refusé.'
-                    : 'L’achat se fait au cours actuel et à la date du jour.',
+                    : t == null
+                        ? 'L’achat se fait au cours actuel et à la date du jour.'
+                        : 'Cours de la séance du ${Format.date(t.date)}. L’achat est daté d’aujourd’hui.',
                 style: AppTypo.style(taille: 12, couleur: ancien ? c.prudence : c.texteFaible),
               ),
             ),
