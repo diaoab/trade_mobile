@@ -82,6 +82,30 @@ flutter build appbundle --dart-define=API_BASE_URL=https://api.exemple.com
 flutter build ipa --dart-define=API_BASE_URL=https://api.exemple.com
 ```
 
+`API_BASE_URL` est obligatoire : sans elle, une version release s'arrête au
+démarrage au lieu d'appeler un serveur inexistant.
+
+### Signature Android
+
+À faire une fois. **Sauvegarder la clé et ses mots de passe hors du dépôt** :
+sans eux, l'app ne peut plus être mise à jour.
+
+```bash
+keytool -genkey -v -keystore ~/trade-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias trade
+```
+
+Puis créer `android/key.properties` (ignoré par Git) :
+
+```properties
+storeFile=/chemin/absolu/trade-release.jks
+storePassword=…
+keyAlias=trade
+keyPassword=…
+```
+
+Sans ce fichier, la version release est signée avec la clé de debug, que le
+Play Store refuse. Si l'app Expo a déjà été publiée, reprendre **la même clé**.
+
 - Identifiant : `com.financialaiadvisor.app` (Android et iOS), le même que
   l'ancienne version Expo, pour publier en mise à jour.
 - Retour de paiement : schéma `finadvisor://` ; il doit figurer dans

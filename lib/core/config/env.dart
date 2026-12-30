@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 /// Résolution de l'adresse de l'API.
-/// Priorité : 1) --dart-define (build de production)  2) valeur par défaut.
+/// Priorité : 1) --dart-define (obligatoire en production)  2) serveur local.
 ///
 /// En production :
 ///   flutter build appbundle --dart-define=API_BASE_URL=https://api.exemple.com
@@ -18,7 +18,11 @@ class Env {
   /// 10.0.2.2 ; le simulateur iOS par localhost.
   static String get baseUrl {
     if (_fromDefine.isNotEmpty) return _fromDefine;
-    if (kReleaseMode) return 'https://finadvisor-api.onrender.com';
+    // Pas d'adresse par défaut en production : mieux vaut un build qui échoue
+    // au premier lancement qu'une app publiée qui appelle un serveur inexistant.
+    if (kReleaseMode) {
+      throw StateError('API_BASE_URL manquant : flutter build … --dart-define=API_BASE_URL=https://…');
+    }
     return Platform.isAndroid ? 'http://10.0.2.2:8000' : 'http://localhost:8000';
   }
 
